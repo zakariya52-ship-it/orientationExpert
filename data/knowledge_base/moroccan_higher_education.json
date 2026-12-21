@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ma-ofppt-cmc-ai-001",
+    "title": "OFPPT & Cité des Métiers et des Compétences (CMC) - AI & Big Data Track",
+    "content": "Cités des Métiers et des Compétences (CMC) under OFPPT offer a 2-year Specialized Technician (Technicien Spécialisé) diploma in Artificial Intelligence (Option Big Data). Admission requires a Baccalaureate (Scientific or Technical). The curriculum covers Python, SQL, Machine Learning, Deep Learning, Apache Hadoop, Apache Spark, Kafka, NoSQL databases (MongoDB, Cassandra, Redis), Power BI, and cloud deployment, concluding with an end-of-studies internship (PFE).",
+    "domain": "studies",
+    "country": "morocco",
+    "education_level": "Bac+2",
+    "source": "OFPPT MyWay / CMC Official Curriculum",
+    "tags": ["ofppt", "cmc", "big data", "ai", "technician", "morocco"],
+    "updated_at": "2026-01-15"
+  },
+  {
+    "id": "ma-engineering-bridge-002",
+    "title": "Post-Bac+2 Engineering & Bachelor Bridges in Morocco (ENSA, ENSIAS, FST, Licence Pro)",
+    "content": "Graduates of Bac+2 programs (DUT, BTS, DTS OFPPT/CMC) in Computer Science, Data, or AI can pursue further studies via competitive entrance exams (Concours Passerelles) into Cycle d'Ingénieur programs at ENSA, ENSIAS, INPT, EMI, or FST (Cycle Ingénieur / Licence Sciences et Techniques), as well as Professional Bachelors (Licence Professionnelle) at Moroccan public universities.",
+    "domain": "studies",
+    "country": "morocco",
+    "education_level": "Bac+3 to Bac+5",
+    "source": "Ministry of Higher Education Morocco (enssup.gov.ma)",
+    "tags": ["ensa", "ensias", "fst", "passerelles", "engineering", "licence"],
+    "updated_at": "2026-02-01"
+  },
+  {
+    "id": "ma-job-market-data-003",
+    "title": "Data Engineering & AI Job Market in Morocco (Casablanca, Rabat, Tanger)",
+    "content": "The Moroccan tech market in Casablanca (Nearshore / Casa Finance City), Rabat (Technopolis), and Tanger Automotive/Tech hubs shows strong demand for Data Engineers, AI/ML Engineers, and BI Analysts. Key required skills include Python, SQL, PySpark, Apache Kafka, Airflow, Docker, Azure/AWS cloud certifications (DP-900, DP-700, AZ-900), and RAG/LLM integration.",
+    "domain": "job_market",
+    "country": "morocco",
+    "education_level": "All Levels",
+    "source": "Morocco Digital 2030 Talent Report",
+    "tags": ["job market", "data engineer", "casablanca", "rabat", "azure", "kafka"],
+    "updated_at": "2026-03-10"
+  }
+]

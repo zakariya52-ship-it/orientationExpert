@@ -1,0 +1,24 @@
+[
+  {
+    "id": "gl-career-data-eng-001",
+    "title": "Global Data Engineer Career Roadmap & Core Stack",
+    "content": "Becoming a production-ready Data Engineer requires mastering SQL, Python, Linux/Bash, Docker, dimensional data modeling (Star/Snowflake schemas), batch processing (Apache Spark, dbt), real-time event streaming (Apache Kafka, Redis Streams), orchestration (Airflow), and cloud platforms (Microsoft Azure, AWS, GCP). Building end-to-end portfolio projects with data contracts and monitoring significantly increases employability.",
+    "domain": "career",
+    "country": "global",
+    "education_level": "Undergraduate / Junior",
+    "source": "Global Data Engineering Career Guide 2026",
+    "tags": ["data engineering", "roadmap", "spark", "kafka", "dbt", "portfolio"],
+    "updated_at": "2026-03-01"
+  },
+  {
+    "id": "gl-career-ai-agent-002",
+    "title": "AI & LLM Systems Engineer Career Path (RAG & Multi-Agent Architectures)",
+    "content": "AI Systems Engineers design production Retrieval-Augmented Generation (RAG) and agentic workflows using LangGraph, FastAPI, vector databases (Redis Vector Search, Qdrant, pgvector), semantic caching, input/output guardrails, and evaluation frameworks like RAGAS. Combining open-source models (Gemma, Llama) with strict observability and latency optimization distinguishes senior engineers.",
+    "domain": "career",
+    "country": "global",
+    "education_level": "Graduate / Junior-Mid",
+    "source": "Production AI Architecture Handbook",
+    "tags": ["ai engineer", "rag", "langgraph", "guardrails", "gemma", "llama"],
+    "updated_at": "2026-04-12"
+  }
+]

@@ -1,0 +1,21 @@
+# Environments & Secrets
+.env
+.env.production
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Logs & Local Persistence
+logs/*
+!logs/.gitkeep
+redis_data/
+.DS_Store

@@ -1,0 +1,20 @@
+[
+  {
+    "question": "What does the AI & Big Data program at CMC OFPPT cover?",
+    "expected_domain": "studies",
+    "country": "morocco",
+    "expected_keywords": ["CMC", "OFPPT", "Python", "Hadoop", "Spark"]
+  },
+  {
+    "question": "What skills are needed for a Data Engineer career globally?",
+    "expected_domain": "career",
+    "country": "global",
+    "expected_keywords": ["SQL", "Python", "Spark", "Kafka", "Docker"]
+  },
+  {
+    "question": "What are the latest 2026 scholarship deadlines for ETH Zurich?",
+    "expected_domain": "studies",
+    "country": "global",
+    "expect_web_fallback": true
+  }
+]

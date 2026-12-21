@@ -1,0 +1,47 @@
+services:
+  redis:
+    image: redis/redis-stack:latest
+    container_name: orientation_redis_prod
+    restart: always
+    volumes:
+      - redis_data_prod:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: orientation_api_prod
+    restart: always
+    env_file:
+      - .env.production
+    environment:
+      - APP_ENV=production
+      - REDIS_URL=redis://redis:6379
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    command: uvicorn src.service.service:app --host 0.0.0.0 --port 8000 --workers 2
+
+  ui:
+    build: .
+    container_name: orientation_ui_prod
+    restart: always
+    env_file:
+      - .env.production
+    environment:
+      - API_BASE_URL=http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    command: streamlit run src/client/app.py --server.port 8501 --server.address 0.0.0.0
+
+volumes:
+  redis_data_prod:
