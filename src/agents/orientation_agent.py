@@ -61,7 +61,7 @@ class OrientationAgentGraph:
         provider: Optional[str] = None,
         history: Optional[list[dict[str, str]]] = None,
     ) -> tuple[RouteDecision, str]:
-        """Classify every request with Groq fast-router; proceed to orientation on error."""
+        """Classify every request with Groq fast-router; fail closed on error."""
         recent_history = (history or [])[-6:]
         history_text = "\n".join(
             f"{item['role']}: {item['content']}" for item in recent_history
@@ -69,7 +69,10 @@ class OrientationAgentGraph:
         prompt = ROUTER_CLASSIFICATION_PROMPT.format(history=history_text, query=query)
         used = provider or self.settings.DEFAULT_PROVIDER
         try:
-            model, used = self.llm_router.get_router_model()
+            if (provider or "").strip().lower() == "mock":
+                model, used = self.llm_router.get_chat_model(provider="mock")
+            else:
+                model, used = self.llm_router.get_router_model()
             structured_model = model.with_structured_output(RouteDecision)
             raw_decision = structured_model.invoke([HumanMessage(content=prompt)])
             decision = RouteDecision.model_validate(raw_decision)
@@ -80,11 +83,12 @@ class OrientationAgentGraph:
             logger.error("Structured route classification failed: %s", exc)
             return (
                 RouteDecision(
-                    intent="orientation",
-                    domain="general",
-                    reason=f"Router unavailable ({exc}); proceeding to orientation.",
+                    intent="blocked",
+                    domain=None,
+                    requires_fresh_web=False,
+                    reason=f"Structured route classification failed ({exc}); failing closed.",
                 ),
-                f"{used}:router-fallback",
+                f"{used}:classification-fallback",
             )
 
     def _chitchat_node(self, state: OrientationAgentState) -> dict:

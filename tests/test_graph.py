@@ -44,7 +44,7 @@ def test_graph_triggers_web_fallback_when_redis_has_no_match(clean_memory_state)
         )
         mock_search.assert_called_once()
         assert state["used_web_fallback"] is True
-        assert "ETH Zurich" in state["final_reply"]
+        assert "ETH Zurich" in state["final_reply"].replace("\u202f", " ").replace("\u00a0", " ")
 
 
 def test_graph_routes_chitchat_to_llm_without_rag(clean_memory_state):
