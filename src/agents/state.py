@@ -21,3 +21,4 @@ class OrientationAgentState(TypedDict):
     used_web_fallback: bool
     final_reply: str
     guard_metadata: dict[str, Any]
+    requires_fresh_web: bool

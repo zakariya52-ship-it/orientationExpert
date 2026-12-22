@@ -52,16 +52,16 @@ class OrientationAgentGraph:
             "domain": domain or ("chitchat" if decision.intent == "chitchat" else "general"),
             "route_reason": decision.reason,
             "route_decision": decision,
+            "requires_fresh_web": decision.requires_fresh_web if decision.intent == "orientation" else False,
             "provider_used": used,
         }
-
     def classify_route(
         self,
         query: str,
         provider: Optional[str] = None,
         history: Optional[list[dict[str, str]]] = None,
     ) -> tuple[RouteDecision, str]:
-        """Classify a request with provider structured output; fail closed on parse/provider errors."""
+        """Classify every request with Groq fast-router; proceed to orientation on error."""
         recent_history = (history or [])[-6:]
         history_text = "\n".join(
             f"{item['role']}: {item['content']}" for item in recent_history
@@ -69,7 +69,7 @@ class OrientationAgentGraph:
         prompt = ROUTER_CLASSIFICATION_PROMPT.format(history=history_text, query=query)
         used = provider or self.settings.DEFAULT_PROVIDER
         try:
-            model, used = self.llm_router.get_chat_model(provider)
+            model, used = self.llm_router.get_router_model()
             structured_model = model.with_structured_output(RouteDecision)
             raw_decision = structured_model.invoke([HumanMessage(content=prompt)])
             decision = RouteDecision.model_validate(raw_decision)
@@ -77,13 +77,14 @@ class OrientationAgentGraph:
                 decision = decision.model_copy(update={"domain": "general"})
             return decision, used
         except Exception as exc:
-            logger.error("Structured route classification failed; refusing safely: %s", exc)
+            logger.error("Structured route classification failed: %s", exc)
             return (
                 RouteDecision(
-                    intent="blocked",
-                    reason="I could not safely classify this request. Please try rephrasing it.",
+                    intent="orientation",
+                    domain="general",
+                    reason=f"Router unavailable ({exc}); proceeding to orientation.",
                 ),
-                f"{used}:classification-fallback",
+                f"{used}:router-fallback",
             )
 
     def _chitchat_node(self, state: OrientationAgentState) -> dict:
@@ -172,6 +173,7 @@ class OrientationAgentGraph:
             query=state["sanitized_query"],
             domain=state.get("domain", "general"),
             country=state.get("country", "global"),
+            fresh=state.get("requires_fresh_web", False),
         )
         existing_docs = state.get("retrieved_docs", [])
         combined_docs = web_docs if web_docs else existing_docs

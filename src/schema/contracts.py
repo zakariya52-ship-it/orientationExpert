@@ -8,11 +8,10 @@ ModelProvider = Literal["google_gemma", "meta_llama", "mock"]
 
 
 class RouteDecision(BaseModel):
-    """Structured intent and domain decision produced by the orientation router."""
-
-    intent: RouteIntent
+    intent: Literal["orientation", "chitchat", "blocked", "injection"]
     domain: Optional[Literal["studies", "career", "job_market", "general"]] = None
     reason: str = ""
+    requires_fresh_web: bool = Field(default=False)
 
 
 class InputGuardResult(BaseModel):

@@ -1,4 +1,5 @@
 from typing import Optional
+from datetime import datetime
 
 import httpx
 
@@ -24,23 +25,37 @@ def retrieve_from_redis(
     return kb_store.hybrid_search(query=query, domain=domain, country=country, top_k=top_k)
 
 
-def search_web_fallback(query: str, domain: str = "general", country: str = "global") -> list[DocumentChunk]:
+def search_web_fallback(
+    query: str,
+    domain: str = "general",
+    country: str = "global",
+    fresh: bool = False,
+) -> list[DocumentChunk]:
     """Executes live web search when Redis lacks sufficient or up-to-date orientation data."""
     settings = get_settings()
-    enriched_query = f"{query} {country if country != 'global' else ''} {domain} orientation".strip()
-    logger.info("Triggering Web Search Fallback", extra={"extra_data": {"query": enriched_query}})
+    current_year = datetime.now().year
+    year_suffix = f" {current_year}" if fresh and str(current_year) not in query else ""
+    enriched_query = (
+        f"{query} {country if country != 'global' else ''} {domain} orientation{year_suffix}"
+    ).strip()
+    logger.info(
+        "Triggering Web Search Fallback",
+        extra={"extra_data": {"query": enriched_query, "fresh": fresh}},
+    )
 
     # Option 1: Tavily if API key is configured
-    if  settings.TAVILY_API_KEY:
+    if settings.TAVILY_API_KEY:
         try:
-            #tavily_query = enriched_query[:200]
+            tavily_payload = {
+                "api_key": settings.TAVILY_API_KEY,
+                "query": enriched_query,
+                "max_results": 8,
+            }
+            if fresh:
+                tavily_payload["time_range"] = "month"  # "day", "week", "month", "year"
             response = httpx.post(
                 "https://api.tavily.com/search",
-                json={
-                    "api_key": settings.TAVILY_API_KEY,
-                    "query": enriched_query,
-                    "max_results": 8
-                },
+                json=tavily_payload,
                 timeout=SEARCH_TIMEOUT_SECONDS,
             )
             response.raise_for_status()
@@ -70,7 +85,13 @@ def search_web_fallback(query: str, domain: str = "general", country: str = "glo
 
         chunks: list[DocumentChunk] = []
         with DDGS(timeout=SEARCH_TIMEOUT_SECONDS) as ddgs:
-            results = list(ddgs.text(enriched_query, max_results=3))
+            results = list(
+                ddgs.text(
+                    enriched_query,
+                    max_results=3,
+                    timelimit="m" if fresh else None,  # "d", "w", "m", "y"
+                )
+            )
             for idx, r in enumerate(results):
                 chunks.append(
                     DocumentChunk(

@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     #"gemma-4-31b-it"
     EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 
+    # GROQ
+    GROQ_API_KEY: str | None = None
+    ROUTER_PROVIDER: str = "groq"
+    ROUTER_MODEL: str = "openai/gpt-oss-20b"
+
     # Meta Llama Local (Ollama)
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     LLAMA_MODEL: str = "llama3.2"

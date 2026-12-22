@@ -247,6 +247,73 @@ class MockOrientationChatModel(BaseChatModel):
 
         return RunnableLambda(parse_output)
 
+#grok router
+import httpx
+
+class GroqRouterChatModel(BaseChatModel):
+    """Fast Groq chat model via httpx (zero extra dependencies) for structured routing."""
+
+    model_name: str = Field(default="openai/gpt-oss-20b")
+    api_key: str = Field(default="")
+    #timeout: float = Field(default=15.0)
+    timeout: float = Field(default=15.0)
+    json_mode: bool = Field(default=True)
+
+    @property
+    def _llm_type(self) -> str:
+        return "groq_router_chat"
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: Optional[list[str]] = None,
+        run_manager: Optional[Any] = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        formatted = []
+        for m in messages:
+            role = "user"
+            if m.type == "system":
+                role = "system"
+            elif m.type == "ai":
+                role = "assistant"
+            formatted.append({"role": role, "content": str(m.content)})
+
+        payload = {
+            "model": self.model_name,
+            "messages": formatted,
+            "temperature": 0,
+        }
+        #if self.json_mode:
+        #    payload["response_format"] = {"type": "json_object"}
+
+        response = httpx.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {self.api_key}"},
+            json=payload,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+        return ChatResult(generations=[ChatGeneration(message=AIMessage(content=content))])
+
+    def with_structured_output(
+        self, schema: Any, include_raw: bool = False, **kwargs: Any
+    ) -> RunnableLambda:
+        def parse_output(messages: Any) -> Any:
+            response = self.invoke(messages)
+            try:
+                parsed = schema.model_validate_json(_clean_model_text(response.content))
+            except Exception as exc:
+                if include_raw:
+                    return {"raw": response, "parsed": None, "parsing_error": str(exc)}
+                raise
+            if include_raw:
+                return {"raw": response, "parsed": parsed, "parsing_error": None}
+            return parsed
+
+        return RunnableLambda(parse_output)
+
 
 class LLMRouter:
     """Manages open-source models from Google AI Studio (Gemma) and Meta (Llama via Ollama) with failover."""
@@ -267,7 +334,7 @@ class LLMRouter:
             model = ChatGoogleGenerativeAI(
                 model=self.settings.GEMMA_MODEL,
                 google_api_key=self.settings.GOOGLE_API_KEY,
-                temperature=0.2,
+                #temperature=0.2,
                 request_timeout=MODEL_TIMEOUT_SECONDS,
                 retries=1
             )
@@ -290,16 +357,48 @@ class LLMRouter:
 
         return MockOrientationChatModel(), "mock:orientation-senior-v2"
 
+    def get_router_model(self) -> tuple[BaseChatModel, str]:
+        if (
+            self.settings.ROUTER_PROVIDER.strip().lower() == "groq"
+            and self.settings.GROQ_API_KEY
+        ):
+            model = GroqRouterChatModel(
+                model_name=self.settings.ROUTER_MODEL,
+                api_key=self.settings.GROQ_API_KEY,
+                timeout=15.0,
+            )
+            return model, f"groq:{self.settings.ROUTER_MODEL}"
+        return self.get_chat_model()
+
     def invoke_with_failover(
         self, messages: list[BaseMessage], provider: Optional[str] = None
     ) -> tuple[AIMessage, str]:
         selected = (provider or self.settings.DEFAULT_PROVIDER).strip().lower()
+
+        #grok as primary 
+        if self.settings.GROQ_API_KEY:
+            try:
+                groq_model = GroqRouterChatModel(
+                    model_name=self.settings.ROUTER_MODEL,
+                    api_key=self.settings.GROQ_API_KEY,
+                    timeout=30.0,
+                    json_mode=False,
+                )
+                response = groq_model.invoke(messages)
+                return (
+                    AIMessage(content=_clean_model_text(response.content)),
+                    f"groq:{self.settings.ROUTER_MODEL}",
+                )
+            except Exception as groq_exc:
+                logger.error(f"Primary Groq provider failed: {groq_exc}")
+
+        # 2. Fallback google
         model, used_label = self.get_chat_model(selected)
         try:
             response = model.invoke(messages)
-            return AIMessage(content=_clean_model_text(response.content)), used_label
+            return AIMessage(content=_clean_model_text(response.content)), f"{used_label}(failover)"
         except Exception as exc:
-            logger.error(f"Primary LLM provider '{used_label}' failed: {exc}")
+            logger.error(f"Fallback LLM provider '{used_label}' failed: {exc}")
             if self.settings.ENABLE_AUTO_FAILOVER and selected != "mock":
                 fallback_target = "meta_llama" if selected == "google_gemma" else "mock"
                 fb_model, fb_label = self.get_chat_model(fallback_target)
@@ -312,7 +411,6 @@ class LLMRouter:
                     response = mock_model.invoke(messages)
                     return AIMessage(content=_clean_model_text(response.content)), "mock:emergency-failover"
             raise
-
     def get_embeddings(self, provider: Optional[str] = None) -> Any:
         selected = (provider or self.settings.DEFAULT_PROVIDER).strip().lower()
         if selected == "google_gemma" and self.settings.GOOGLE_API_KEY:

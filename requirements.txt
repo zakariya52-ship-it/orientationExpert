@@ -6,6 +6,7 @@ langchain>=0.3.7
 langchain-core>=0.3.15
 langchain-google-genai>=2.0.4
 langchain-ollama>=0.2.0
+#langchain-openai>=0.2.0
 langchain-community>=0.3.7
 duckduckgo-search>=6.3.5
 pydantic>=2.9.0
