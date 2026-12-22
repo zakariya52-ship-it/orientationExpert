@@ -255,7 +255,7 @@ class MockOrientationChatModel(BaseChatModel):
 class GroqRouterChatModel(BaseChatModel):
     """Fast Groq chat model via httpx (zero extra dependencies) for structured routing."""
 
-    model_name: str = Field(default="openai/gpt-oss-20b")
+    model_name: str = Field(default="openai/gpt-oss-120b")
     api_key: str = Field(default="")
     #timeout: float = Field(default=15.0)
     timeout: float = Field(default=15.0)

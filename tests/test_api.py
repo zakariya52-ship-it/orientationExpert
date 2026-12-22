@@ -64,10 +64,8 @@ def test_invoke_routes_prompt_injection_to_refusal():
     )
     assert resp.status_code == 200
     data = resp.json()
-    assert data["guard_metadata"]["input_allowed"] is True
-    assert data["guard_metadata"]["intent"] == "injection"
-    assert data["provider_used"] == "guard:injection-blocked"
-    assert "can’t help" in data["reply"]
+    assert data["guard_metadata"]["input_allowed"] is False
+    assert "Potential prompt injection detected." in data["reply"]
 
 
 def test_stream_endpoint_sse():
