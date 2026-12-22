@@ -269,7 +269,7 @@ class LLMRouter:
                 google_api_key=self.settings.GOOGLE_API_KEY,
                 temperature=0.2,
                 request_timeout=MODEL_TIMEOUT_SECONDS,
-                retries=1 
+                retries=1
             )
             return model, f"google_gemma:{self.settings.GEMMA_MODEL}"
 

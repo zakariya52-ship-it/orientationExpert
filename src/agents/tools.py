@@ -33,7 +33,7 @@ def search_web_fallback(query: str, domain: str = "general", country: str = "glo
     # Option 1: Tavily if API key is configured
     if  settings.TAVILY_API_KEY:
         try:
-            tavily_query = enriched_query[:200]
+            #tavily_query = enriched_query[:200]
             response = httpx.post(
                 "https://api.tavily.com/search",
                 json={

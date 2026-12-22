@@ -1,5 +1,6 @@
 import os
 from functools import lru_cache
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,7 +26,7 @@ class Settings(BaseSettings):
 
     # Google AI Studio (Open-source Gemma models)
     GOOGLE_API_KEY: str = "GOOGLE_API_KEY"
-    GEMMA_MODEL: str ="gemini-3.8-flash" 
+    GEMMA_MODEL: str ="gemini-3.8-flash"
     #"gemma-4-31b-it"
     EMBEDDING_MODEL: str = "models/gemini-embedding-001"
 
