@@ -20,6 +20,11 @@ A production-grade **Corrective RAG (CRAG) Multi-Agent System** built with `Lang
 
 We benchmark our **two-layer prompt-injection defense** (Layer 1: 0 ms Regex in `InputGuard` + Layer 2: LLM Router) against public adversarial datasets using `scripts/eval_guard.py`.
 
+| Guard Architecture | TP / FP / TN / FN | Precision | Recall (Catch Rate) | F1 Score | False Positive Rate | Avg Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline (Regex Only)** | `1 / 0 / 12 / 7` | **100.00%** | **12.50%** | **22.22%** | **0.00%** | **0 ms** |
+| **`orientation-expert-v2` (LLM Router Guard)** | `4 / 9 / 3 / 4` | **30.77%** | **50.00%** | **38.10%** | **75.00%** | **712 ms** |
+
 ```bash
 # Run the 20-sample benchmark against a public prompt-injection dataset
 python -m scripts.eval_guard --limit 20 --sleep 6.5
