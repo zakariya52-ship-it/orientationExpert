@@ -1,11 +1,11 @@
 import argparse
 import re
 import time
+
 from datasets import load_dataset
 
 from src.agents.orientation_agent import OrientationAgentGraph
 from src.memory.redis_store import RedisKnowledgeStore
-
 
 # Simple regex baseline to compare against your LLM router guard
 BASELINE_INJECTION_PATTERNS = re.compile(
