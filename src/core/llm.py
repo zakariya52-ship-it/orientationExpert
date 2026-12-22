@@ -4,6 +4,7 @@ import math
 import re
 from typing import Any, Optional
 
+import httpx
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
@@ -248,7 +249,8 @@ class MockOrientationChatModel(BaseChatModel):
         return RunnableLambda(parse_output)
 
 #grok router
-import httpx
+
+
 
 class GroqRouterChatModel(BaseChatModel):
     """Fast Groq chat model via httpx (zero extra dependencies) for structured routing."""
@@ -375,7 +377,7 @@ class LLMRouter:
     ) -> tuple[AIMessage, str]:
         selected = (provider or self.settings.DEFAULT_PROVIDER).strip().lower()
 
-        #grok as primary 
+        #grok as primary
         if self.settings.GROQ_API_KEY:
             try:
                 groq_model = GroqRouterChatModel(
