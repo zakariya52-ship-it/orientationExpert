@@ -19,3 +19,6 @@ logs/*
 !logs/.gitkeep
 redis_data/
 .DS_Store
+
+
+oldF.py
