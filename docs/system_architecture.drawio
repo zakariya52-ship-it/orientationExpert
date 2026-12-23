@@ -1,0 +1,244 @@
+<mxfile host="65bd71144e">
+    <diagram id="system-architecture" name="System Architecture">
+        <mxGraphModel dx="2697" dy="1651" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2520" pageHeight="1120" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+
+                <!-- Swimlanes -->
+                <mxCell id="lane-presentation" parent="1" style="swimlane;startSize=34;html=1;collapsible=0;fontStyle=1;fontSize=15;fillColor=#f7fbff;swimlaneFillColor=#edf5ff;strokeColor=#9bb8cc;pointerEvents=0;" value="Presentation" vertex="1">
+                    <mxGeometry height="145" width="2460" x="20" y="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane-api" parent="1" style="swimlane;startSize=34;html=1;collapsible=0;fontStyle=1;fontSize=15;fillColor=#f7fbff;swimlaneFillColor=#edf5ff;strokeColor=#9bb8cc;pointerEvents=0;" value="API &amp; Guardrails" vertex="1">
+                    <mxGeometry height="205" width="2460" x="20" y="195" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane-orchestration" parent="1" style="swimlane;startSize=34;html=1;collapsible=0;fontStyle=1;fontSize=15;fillColor=#f7fbff;swimlaneFillColor=#edf5ff;strokeColor=#9bb8cc;pointerEvents=0;" value="Orchestration" vertex="1">
+                    <mxGeometry height="185" width="2460" x="20" y="420" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane-data" parent="1" style="swimlane;startSize=34;html=1;collapsible=0;fontStyle=1;fontSize=15;fillColor=#f5faf5;swimlaneFillColor=#eaf5e9;strokeColor=#9bb8a4;pointerEvents=0;" value="Data &amp; Cache" vertex="1">
+                    <mxGeometry height="155" width="2460" x="20" y="665" as="geometry"/>
+                </mxCell>
+                <mxCell id="lane-providers" parent="1" style="swimlane;startSize=34;html=1;collapsible=0;fontStyle=1;fontSize=15;fillColor=#f7fbff;swimlaneFillColor=#edf5ff;strokeColor=#9bb8cc;pointerEvents=0;" value="Model &amp; Search Providers" vertex="1">
+                    <mxGeometry height="185" width="2460" x="20" y="850" as="geometry"/>
+                </mxCell>
+
+                <!-- Presentation -->
+                <mxCell id="ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Streamlit UI&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Prompts &amp;amp; guidance (calls /invoke)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="82" width="280" x="110" y="78" as="geometry"/>
+                </mxCell>
+
+                <!-- API & Guardrails -->
+                <mxCell id="api-service" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;FastAPI Service&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/invoke, /stream (chunks /invoke), /health, /ingest&lt;br&gt;Pydantic contracts · rate limits · orchestrates steps 1–5&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="88" width="280" x="110" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="input-guard" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Input Guard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Size/injection checks &amp;amp; optional PII masking&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="88" width="260" x="510" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="output-guard" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Output Guard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Scrubs secrets &amp;amp; heuristic grounding check&lt;br&gt;(token overlap &amp;amp; doc relevance; bypassed on cache hits)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="88" width="310" x="1295" y="280" as="geometry"/>
+                </mxCell>
+
+                <!-- Orchestration -->
+                <mxCell id="route-classifier" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Route Classifier&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Uses LLM + history for intent &amp;amp; domain&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="84" width="260" x="510" y="488" as="geometry"/>
+                </mxCell>
+                <mxCell id="langgraph" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;LangGraph Workflow&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Branches: chitchat (LLM), refusal (fixed),&lt;br&gt;and orientation (Corrective RAG)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="84" width="260" x="910" y="488" as="geometry"/>
+                </mxCell>
+                <mxCell id="rag-advisor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Corrective RAG &amp;amp; Advisor&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Retrieve → Grade → Web fallback → Advisor&lt;br&gt;(Python hybrid: vector + keyword + domain boost, country filter)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="84" width="310" x="1295" y="488" as="geometry"/>
+                </mxCell>
+
+                <!-- Data & Cache -->
+                <mxCell id="memory-fallback" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;In-Memory Fallback&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Offline docs &amp;amp; history (synced on reconnect);&lt;br&gt;separate cache fallback (not synced)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="86" width="260" x="910" y="714" as="geometry"/>
+                </mxCell>
+                <mxCell id="redis-stack" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Redis Stack&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Knowledge vectors, semantic cache &amp;amp;&lt;br&gt;thread history (last 12 msgs, TTL)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="86" width="310" x="1295" y="714" as="geometry"/>
+                </mxCell>
+                <mxCell id="ingestion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Knowledge Ingestion&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Validates JSON records &amp;amp; upserts knowledge&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="86" width="260" x="1710" y="714" as="geometry"/>
+                </mxCell>
+                <mxCell id="knowledge-json" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Knowledge Base&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Education &amp;amp; career JSON records&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="86" width="260" x="2110" y="714" as="geometry"/>
+                </mxCell>
+
+                <!-- Model & Search Providers -->
+                <mxCell id="llm-router" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#eaf5e9;strokeColor=#82b366;" value="&lt;b&gt;LLM Router&lt;/b&gt; &lt;font style=&quot;font-size:10px&quot;&gt;(internal)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Routes chat calls with configured failover&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="82" width="260" x="510" y="900" as="geometry"/>
+                </mxCell>
+                <mxCell id="chat-providers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#eaf5e9;strokeColor=#82b366;" value="&lt;b&gt;Chat Providers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Groq, Google AI, Ollama (local) &amp;amp;&lt;br&gt;deterministic mock&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="82" width="260" x="910" y="900" as="geometry"/>
+                </mxCell>
+                <mxCell id="embedding-providers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#eaf5e9;strokeColor=#82b366;" value="&lt;b&gt;Embedding Providers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Google AI (if configured),&lt;br&gt;else deterministic embeddings&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="82" width="280" x="1310" y="900" as="geometry"/>
+                </mxCell>
+                <mxCell id="search-providers" parent="1" style="rounded=1;whiteSpace=wrap;html=1;spacing=8;fontSize=14;fontColor=#1f2937;fillColor=#eaf5e9;strokeColor=#82b366;" value="&lt;b&gt;Web Search Providers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Tavily (if configured); else DuckDuckGo&lt;br&gt;(on error, empty, or unset)&lt;/font&gt;" vertex="1">
+                    <mxGeometry height="82" width="260" x="2110" y="900" as="geometry"/>
+                </mxCell>
+
+                <!-- API-Mediated Request Flow (Steps 1–5) -->
+                <mxCell id="edge-ui-api" edge="1" parent="1" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="api-service" value="POST /invoke (req / res)">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-api-input" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="input-guard" value="1. Validate &amp;amp; sanitize">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-api-route" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.6786;exitY=1;entryX=0;entryY=0.5;" target="route-classifier" value="3. Sanitized query + history&lt;br&gt;↔ Route decision">
+                    <mxGeometry relative="1" x="0.44" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="300" y="530"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-api-graph" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.8929;exitY=1;entryX=0.5;entryY=0;" target="langgraph" value="5. Route decision (cache miss / ineligible)">
+                    <mxGeometry relative="1" x="-0.1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="360" y="386"/>
+                            <mxPoint x="1040" y="386"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-graph-rag" edge="1" parent="1" source="langgraph" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="rag-advisor" value="Orientation branch">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-graph-output" edge="1" parent="1" source="langgraph" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.75;exitY=0;entryX=0.1613;entryY=1;" target="output-guard" value="Chitchat (LLM) / Refusal (fixed, no LLM)">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1105" y="464"/>
+                            <mxPoint x="1345" y="464"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-rag-output" edge="1" parent="1" source="rag-advisor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="output-guard" value="Response + sources">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-output-api" edge="1" parent="1" source="output-guard" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0.5;exitY=0;entryX=0.7857;entryY=0;" target="api-service" value="Guarded response">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1450" y="248"/>
+                            <mxPoint x="330" y="248"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+
+                <!-- Data, History, Semantic Cache & Ingestion Edges -->
+                <mxCell id="edge-api-history" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.2143;exitY=1;entryX=0.1935;entryY=0;" target="redis-stack" value="2. Load / save history (12 msgs, TTL)">
+                    <mxGeometry relative="1" x="-0.36" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="170" y="654"/>
+                            <mxPoint x="1355" y="654"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-api-cache" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.4286;exitY=1;entryX=0.3548;entryY=0;" target="redis-stack" value="4. Semantic cache (orient. only · no history · hit bypasses OutputGuard · store grounded only)">
+                    <mxGeometry relative="1" x="0.41" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="230" y="626"/>
+                            <mxPoint x="1405" y="626"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-api-ingest" edge="1" parent="1" source="api-service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#4a6b82;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0.7;entryY=1;" target="ingestion" value="Ingest endpoint / startup load">
+                    <mxGeometry relative="1" x="0.1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="65" y="324"/>
+                            <mxPoint x="65" y="1010"/>
+                            <mxPoint x="1892" y="1010"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-json-ingest" edge="1" parent="1" source="knowledge-json" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="ingestion" value="JSON records">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-ingest-redis" edge="1" parent="1" source="ingestion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="redis-stack" value="Validated upserts">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-rag-redis" edge="1" parent="1" source="rag-advisor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="redis-stack" value="Knowledge retrieval">
+                    <mxGeometry relative="1" x="-0.15" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-redis-fallback" edge="1" parent="1" source="redis-stack" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="memory-fallback" value="Fallback / sync&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569&quot;&gt;(docs &amp;amp; history only)&lt;/font&gt;">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+
+                <!-- Model & Search Provider Edges -->
+                <mxCell id="edge-route-llm" edge="1" parent="1" source="route-classifier" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.1923;exitY=1;entryX=0.1923;entryY=0;" target="llm-router" value="Structured classification">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-graph-llm" edge="1" parent="1" source="langgraph" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.35;exitY=1;entryX=0.6538;entryY=0;" target="llm-router" value="Chitchat LLM">
+                    <mxGeometry relative="1" x="0.44" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1001" y="584"/>
+                            <mxPoint x="680" y="584"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-rag-llm" edge="1" parent="1" source="rag-advisor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.1452;exitY=1;entryX=0.8462;entryY=0;" target="llm-router" value="Grading &amp;amp; advisor generation">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1340" y="596"/>
+                            <mxPoint x="730" y="596"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-llm-models" edge="1" parent="1" source="llm-router" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="chat-providers" value="Select provider &amp;amp; failover">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-redis-models" edge="1" parent="1" source="redis-stack" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="embedding-providers" value="Query / cache embeddings">
+                    <mxGeometry relative="1" x="0.4" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge-ingest-models" edge="1" parent="1" source="ingestion" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.3;exitY=1;entryX=0.7321;entryY=0;" target="embedding-providers" value="Embed records">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1788" y="835"/>
+                            <mxPoint x="1515" y="835"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge-rag-search" edge="1" parent="1" source="rag-advisor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;strokeColor=#6d9b70;strokeWidth=1.5;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" target="search-providers" value="Search / results">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="2430" y="530"/>
+                            <mxPoint x="2430" y="941"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+
+                <!-- Legend & Runtime Bar -->
+                <mxCell id="legend-box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1;" value="" vertex="1">
+                    <mxGeometry height="44" width="2460" x="20" y="1052" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend-blue-line" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeColor=#4a6b82;strokeWidth=1.5;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="45" y="1074" as="sourcePoint"/>
+                        <mxPoint x="90" y="1074" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend-blue-text" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#334155;" value="Synchronous request / response flow" vertex="1">
+                    <mxGeometry height="24" width="220" x="100" y="1062" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend-green-line" edge="1" parent="1" style="endArrow=block;endFill=1;startArrow=block;startFill=1;html=1;strokeColor=#6d9b70;strokeWidth=1.5;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="340" y="1074" as="sourcePoint"/>
+                        <mxPoint x="385" y="1074" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend-green-text" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#334155;" value="Data, cache, LLM &amp;amp; search calls" vertex="1">
+                    <mxGeometry height="24" width="200" x="395" y="1062" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend-dashed-line" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeColor=#6d9b70;strokeWidth=1.5;dashed=1;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="615" y="1074" as="sourcePoint"/>
+                        <mxPoint x="660" y="1074" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="legend-dashed-text" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontColor=#334155;" value="Ingest / startup, embedding &amp;amp; offline fallback paths" vertex="1">
+                    <mxGeometry height="24" width="300" x="670" y="1062" as="geometry"/>
+                </mxCell>
+                <mxCell id="runtime-note" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontSize=11;fontColor=#475569;" value="&lt;b&gt;Deployment (Docker Compose):&lt;/b&gt; redis · api · ui &amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp; &lt;b&gt;CLI:&lt;/b&gt; serve · ingest · chat (bug: missing is_chitchat &amp;amp; extra arg)" vertex="1">
+                    <mxGeometry height="24" width="760" x="1700" y="1062" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

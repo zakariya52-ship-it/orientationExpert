@@ -22,3 +22,8 @@ redis_data/
 
 
 oldF.py
+
+# Ignore everything in docs/ except the drawio file
+docs/*
+!docs/system_architecture.drawio
+!docs/system_architecture.png
